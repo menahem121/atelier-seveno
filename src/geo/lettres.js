@@ -12,8 +12,8 @@ function lettre(c,fin){ const id=c+fin; if(cache[id]) return cache[id]
 
 // Un verbe dressé en fer : chaque lettre est une plaque découpée, le mot subit l'action qu'il nomme.
 export class Verbe{
-  constructor(mot,mode,{haut=4.4,jeu=1}={}){
-    this.mot=mot; const gs=[]; let x=0; const n=mot.length
+  constructor(mot,mode,{haut=4.4,petit=1}={}){
+    this.petit=petit; this.k=1; this.mot=mot; const gs=[]; let x=0; const n=mot.length
     for(let i=0;i<n;i++){ const c=mot[i],g=lettre(c,mode===2||mode===5).clone(), w=donnees[c].a, m=g.attributes.position.count, k=new Float32Array(m*3), p=g.attributes.position.array
       for(let v=0;v<m;v+=3){ const cy=(p[v*3+1]+p[v*3+4]+p[v*3+7])/3; for(let q=0;q<3;q++){ k[(v+q)*3]=i-(n-1)/2; k[(v+q)*3+1]=x+w/2; k[(v+q)*3+2]=cy } }
       for(let v=0;v<m;v++){ p[v*3]+=x; p[v*3+2]-=.0225 }
@@ -33,5 +33,6 @@ export class Verbe{
     this.o=new THREE.Mesh(g,this.m); this.o.frustumCulled=false
   }
   regler(aspect){ // le mot tient toujours dans le champ
-    this.m.uniforms.uTaille.value=this.haut*Math.min(1,.42+aspect*.55) }
+    this.k=aspect<1?this.petit:1 // plus petit en hauteur d'écran étroite, pour être lu en entier
+    this.m.uniforms.uTaille.value=this.haut*this.k*Math.min(1,.42+aspect*.55) }
 }

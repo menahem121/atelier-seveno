@@ -3,7 +3,7 @@ import {Piece} from './piece.js'
 import {Fer, courbe, longueur} from '../geo/fer.js'
 import {Verbe} from '../geo/lettres.js'
 import {ferChaud} from '../core/matieres.js'
-import {doux,tresDoux,lerp,clamp,alea,cles,rampe} from '../core/maths.js'
+import {doux,tresDoux,lerp,clamp,alea,cles,rampe,retenu} from '../core/maths.js'
 import {U} from '../core/moteur.js'
 import d from '../data/libellule.json'
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), Zp=6.4, N=V(0,0,1)
@@ -36,11 +36,11 @@ export class Libellule extends Piece{
       const g=new THREE.Group(); g.position.copy(b); const M=new THREE.Mesh(w.geometrie(),this.mL); M.frustumCulled=false; g.add(M); this.lib.add(g); this.ailes.push(g) })
     // le vol : elle quitte sa tige, tourne autour de nous et sort par la fenêtre
     this.vol=new THREE.CatmullRomCurve3([O,O.clone().add(V(.15,.35,.9)),V(1.5,5.0,-3.4),V(2.6,5.5,-1.9),V(1.0,5.3,-2.6),V(-1.1,4.8,-5.6),V(-.5,4.9,-9.5),V(.6,5.6,-15)],false,'centripetal')
-    this.verbe=new Verbe('REVENIR',4,{haut:5}); this.verbe.o.position.set(0,.01,16); this.g.add(this.verbe.o); this.verbe.m.u.uPatine.value=.12; this.verbe.m.u.uRevenuVar.value=46
+    this.verbe=new Verbe('REVENIR',4,{haut:5,petit:.9}); this.verbe.o.position.set(0,.01,16); this.g.add(this.verbe.o); this.verbe.m.u.uPatine.value=.12; this.verbe.m.u.uRevenuVar.value=46
   }
   maj(t,cam,time=0){
     const u=this.fer.u,l=this.mL.u,v=this.verbe.m.u
-    v.uV.value=rampe(t,0,.15); v.uRevenu.value=cles([[0,302],[.12,256],[.22,226]],t); v.uLarg.value=Math.pow(rampe(t,.09,.215),2.2)*1.5
+    const et=this.aspect<1, tc=et?retenu(t,.065,.12,.25):t; v.uV.value=et?rampe(t,0,.08):rampe(t,0,.15); v.uRevenu.value=cles([[0,302],[.12,256],[.22,226]],t); v.uLarg.value=Math.pow(et?rampe(t,.125,.21):rampe(t,.09,.215),2.2)*1.5/this.verbe.k
     u.uTrace.value=lerp(0,1.06,tresDoux(t,.15,.46)); l.uTrace.value=lerp(0,1.03,tresDoux(t,.33,.53)); const R=cles([[0,205],[.35,226],[.50,262],[.62,288],[.86,300],[1,230]],t); u.uRevenu.value=R; l.uRevenu.value=R+6
     const pT=cles([[0,760],[.44,640],[.56,20]],t); u.uT1.value=pT; l.uT1.value=cles([[0,820],[.5,720],[.60,20]],t); u.uT0.value=l.uT0.value=20; u.uRefroid.value=9; l.uRefroid.value=5
     const fin=1-doux(t,.835,.875), rev=doux(t,.61,.74)*fin, F=1-doux(t,.69,.76)*(1-doux(t,.83,.86)); for(const m of [this.fer,this.mL]){ m.u.uFondu.value=F; m.transparent=F<1 } this.oeuvre.visible=this.lib.visible=F>.01
@@ -50,11 +50,11 @@ export class Libellule extends Piece{
     const vt=doux(t,.875,.995), env=doux(t,.852,.885); const p=this.vol.getPoint(vt); this.lib.position.copy(p); this.lib.rotation.set(-1.0*doux(vt,.04,.3),lerp(0,1.1,Math.sin(clamp(vt)*Math.PI)),lerp(0,1,doux(vt,.0,.35))*(.5+Math.sin(vt*7)*.4),'YXZ'); this.lib.scale.setScalar(lerp(1,.62,doux(vt,.05,.4)))
     const pli=1-doux(t,.42,.56), fr=doux(t,.845,.86)
     this.ailes.forEach((a,i)=>{ const cote=i<2?1:-1; const bat=Math.sin(time*(env>.02?38:3)+i*.7)*(fr*.10+env*.62)+env*.12; a.quaternion.setFromAxisAngle(this.axe,cote*(bat+pli*1.25)) })
-    const k=1-doux(t,.17,.26), w=this.verbe.largeur*this.verbe.m.uniforms.uTaille.value*.5; if(k>0){ this.feu(V(-w*.8,4.8,21),V(w*.8,4.8,21),1030,0); U.uFeuCol.value.setRGB(3.4*k,3.3*k,3.6*k) } else { const a=doux(t,.26,.4)*(1-doux(t,.62,.68)); this.feu(V(-1.6,5.8,-2.2),V(1.2,6.6,-2.6),900,a*.55) }
+    const k=1-doux(t,.17,.26), w=this.verbe.largeur*this.verbe.m.uniforms.uTaille.value*.5; if(k>0){ const z=et?19.2:21, y=et?3.6:4.8, f=et?k*2.1:k; this.feu(V(-w*.8,y,z),V(w*.8,y,z),1030,0); U.uFeuCol.value.setRGB(3.4*f,3.3*f,3.6*f) } else { const a=doux(t,.26,.4)*(1-doux(t,.62,.68)); this.feu(V(-1.6,5.8,-2.2),V(1.2,6.6,-2.6),900,a*.55) }
     const vis=this.visee(this.aspect>1?{kw:.9,kh:.95,oy:0}:{kw:.92,kh:.69,oy:.17}), a=doux(t,.34,.60), ex=doux(t,.86,.93)
-    cam.pos.set(...cles([[0,[.2,1.7,30]],[.20,[0,1.7,16]],[.33,[1.5,2.0,6.0]],[.46,[-1.1,3.4,-1.2]],[.61,[0,this.h,0]],[.86,[0,this.h,0]],[.93,[.2,4.4,1.2]],[1,[.2,4.9,-12.6]]],t))
+    cam.pos.set(...cles([[0,[.2,1.7,30]],[.20,[0,1.7,16]],[.33,[1.5,2.0,6.0]],[.46,[-1.1,3.4,-1.2]],[.61,[0,this.h,0]],[.86,[0,this.h,0]],[.93,[.2,4.4,1.2]],[1,[.2,4.9,-12.6]]],tc))
     cam.fov=lerp(lerp(this.aspect<1?62:46,vis.fov,a),this.aspect<1?66:54,ex); cam.dx=vis.dx*a*(1-ex); cam.dy=vis.dy*a*(1-ex)
-    cam.yaw=cles([[0,0],[.20,0],[.33,.20],[.46,-.18],[.60,0],[.88,0],[.93,-.10],[1,0]],t); cam.pitch=cles([[0,.04],[.2,.12],[.33,.15],[.46,.03],[.6,0],[.88,0],[.94,.06],[1,.03]],t); cam.roulis=0; cam.libre=1-doux(t,.5,.62)*(1-doux(t,.86,.9))
+    cam.yaw=cles([[0,0],[.20,0],[.33,.20],[.46,-.18],[.60,0],[.88,0],[.93,-.10],[1,0]],tc); cam.pitch=cles([[0,.04],[.2,.12],[.33,.15],[.46,.03],[.6,0],[.88,0],[.94,.06],[1,.03]],tc); cam.roulis=0; cam.libre=1-doux(t,.5,.62)*(1-doux(t,.86,.9))
     this.voile=[doux(t,.965,1),[2.5,1.35,.42]]; this.cartel=doux(t,.755,.78)*(1-doux(t,.815,.835)); this.degre=cles([[0,290],[.3,260],[1,230]],t)
   }
 }

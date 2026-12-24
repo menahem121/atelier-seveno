@@ -25,7 +25,7 @@ async function visite(){
   const forge=new Forge(), S=[[forge,1.35],[new Herbes(),5],[new Portail(),5.8],[new Escalier(),4.8],[new Libellule(),4.8],[new Trempe(),3.4],[new Arum(),12]].map(([s,l])=>({s,l})); let tot=0; for(const x of S){ x.a=tot; tot+=x.l; x.s.sol=sol.material.u; x.s.solO=sol }
   const plus=[]; const dans=(s,fn)=>plus.push([temps+s,fn]) // les rendez-vous se prennent sur l'horloge de la scène, pas sur celle du mur
   const cam={pos:new THREE.Vector3(),fov:40,dx:0,dy:0,yaw:0,pitch:0,roulis:0,libre:0}
-  let i=0, pos=0, but=0, pret=false, verrou=true, temps=0, dernier=performance.now(), vit=0, coupFinal=-1, dejaFin=false
+  let i=0, pos=0, but=0, pret=false, verrou=true, temps=0, dernier=performance.now(), vit=0, dejaFin=false
   const ech=$('#echelle'), nav=[[1,'Les herbes hautes',.80],[2,'Le portail aux épines',.79],[3,'L’escalier en suspens',.80],[4,'La libellule',.79],[6,'L’arum',.31],[6,'Le dessin',.62]].map(([k,n,t])=>{ const b=document.createElement('button'); b.type='button'; const p=S[k].a+t*S[k].l; b.style.top=p/tot*100+'%'; b.innerHTML=`<span>${n}</span>`; b.setAttribute('aria-label',n); b.onclick=()=>aller(p); ech.append(b); return {b,p} })
   let saut=null; function aller(p){ if(verrou) return; const d=Math.abs(p-pos); if(d<2.2) but=p; else saut={p,t:temps,fait:false} } // au-delà, on ferme les yeux un instant
   const borne=v=>clamp(v,0,tot)
@@ -36,7 +36,6 @@ async function visite(){
   const bF=$('#frappe'), mots=[...document.querySelectorAll('#mots p')]; for(const p of mots){ const t=p.innerHTML; for(const c of ['orange','blanc']){ const e=document.createElement('i'); e.className=c; e.setAttribute('aria-hidden','true'); e.innerHTML=t; p.append(e) } }
   const coup=()=>{ son.demarrer(); forge.frapper(temps) }; bF.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse') coup() }); bF.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') coup() }); addEventListener('pointerup',()=>son.reprendre()); bF.addEventListener('click',e=>{ if(e.detail===0)coup() })
   forge.onImpact=n=>{ son.frappe([.62,.8,1][n-1],[1,1.06,.94][n-1]); mots[n-1].classList.add('dit'); bF.classList.remove('pret'); if(navigator.vibrate) navigator.vibrate(n===3?[40,30,70]:28); if(n===3){ son.grave(.7); corps.classList.add('vu'); dans(1.55,()=>{ bF.hidden=true }); dans(1.9,()=>$('#mots').classList.add('tait')); dans(4.3,()=>{ verrou=false }); dans(5.2,()=>$('#suivre').classList.add('la')) } }
-  $('#encore').addEventListener('click',()=>{ if(coupFinal>0) return; son.demarrer(); son.frappe(1,.94); son.grave(.7); coupFinal=temps })
 
   // --- la marche : molette, doigt, clavier -----------------------------------------------------------------------------
   const pousser=d=>{ if(!verrou&&!saut&&!piece.ouverte) but=borne(clamp(but+d,pos-1.1,pos+1.1)) }
@@ -67,7 +66,7 @@ async function visite(){
     if(elan){ pousser(elan*dt); elan*=Math.exp(-dt*2.4); if(Math.abs(elan)<.02) elan=0 }
     const av=pos; pos=amorti(pos,but,3.6,dt); if(Math.abs(but-pos)<1e-4) pos=but; vit=amorti(vit,Math.abs(pos-av)/Math.max(dt,.001),8,dt)
     let noir=0; if(saut){ const d=temps-saut.t; noir=doux(d,0,.42)*(1-doux(d,.55,1.15)); if(d>.46&&!saut.fait){ saut.fait=true; pos=but=saut.p } if(d>1.15) saut=null }
-    let blanc=0; if(coupFinal>0){ const d=temps-coupFinal; blanc=Math.exp(-d*9)*.5+doux(d,.10,.5); if(d>.55){ coupFinal=-1; pos=but=0; forge.coups=3; forge.tNom=temps-1.5; suivre.classList.remove('la'); verrou=true; dans(2.6,()=>{ verrou=false }); dans(3.7,()=>suivre.classList.add('la')) } }
+    
     let k=S.findIndex(x=>pos<x.a+x.l); if(k<0) k=S.length-1; if(!S[k].s.g.parent) k=0; if(k!==i) entrer(k)
     const x=S[i], s=x.s, t=clamp((pos-x.a)/x.l)
     // le doigt ou la souris réchauffent le fer ; au repos, une feuille du dessin rougeoie pour dire qu'elle est vivante
@@ -78,7 +77,7 @@ async function visite(){
     C.position.copy(cam.pos); C.position.x+=(pt.sx*.30+Math.sin(temps*.31)*.05*fl)*li; C.position.y=Math.max(sol.visible?.35:-1e3,C.position.y+(pt.sy*.13+Math.sin(temps*.43)*.025*fl)*li); C.rotation.set(cam.pitch+pt.sy*.022*li,cam.yaw-pt.sx*.040*li,(calme?0:cam.roulis)-pt.sx*.006*li,'YXZ'); C.fov=cam.fov; M.decal.set(cam.dx,cam.dy)
     // passage d'une salle à l'autre : un bain de la couleur que l'on vient de traverser
     let [va,vc]=s.voile||[0,[0,0,0]]; if(i>1){ const p=S[i-1].s.voile?.[1]||[0,0,0], e=1-doux(t,.004,i===6?.03:.05); if(e>va){ va=e; vc=p } } else if(i===1){ const e=1-doux(t,0,.05); if(e>va){ va=e; vc=[0,0,0] } }
-    if(noir>0){ va=Math.max(va,noir); vc=vc.map((c,j)=>lerp(c,0,noir)) } if(blanc>0){ va=Math.max(va,clamp(blanc)); vc=[4.6,2.7,1] } if(calme){ const m=Math.max(...vc); if(m>1.1) vc=vc.map(c=>c*1.1/m) } M.fin.u.voileA.value=va; M.fin.u.voile.value.setRGB(...vc); M.fin.u.halo.value=s.halo??.16; M.fin.u.mire.value=calme?0:1
+    if(noir>0){ va=Math.max(va,noir); vc=vc.map((c,j)=>lerp(c,0,noir)) } if(calme){ const m=Math.max(...vc); if(m>1.1) vc=vc.map(c=>c*1.1/m) } M.fin.u.voileA.value=va; M.fin.u.voile.value.setRGB(...vc); M.fin.u.halo.value=s.halo??.16; M.fin.u.mire.value=calme?0:1
     M.rendre(sol.visible&&!(i===6&&U.uPapier.value>.6)); if(pret&&!verrou&&!document.hidden) M.adapter(brut,va>.7||vit<.004)
 
     // interface

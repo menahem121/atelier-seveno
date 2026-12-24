@@ -4,7 +4,7 @@ import {Fer, courbe, planPhoto, surChemin} from '../geo/fer.js'
 import {Verbe} from '../geo/lettres.js'
 import {ferChaud} from '../core/matieres.js'
 import {murs} from './piece.js'
-import {doux,tresDoux,sortie,lerp,clamp,alea,cles,rampe} from '../core/maths.js'
+import {doux,tresDoux,sortie,lerp,clamp,alea,cles,rampe,retenu} from '../core/maths.js'
 import {U} from '../core/moteur.js'
 import d from '../data/portail.json'
 const V=(x,y,z)=>new THREE.Vector3(x,y,z)
@@ -54,12 +54,12 @@ export class Portail extends Piece{
     bloc(-.12,-3.1,bas-.0,1.15); bloc(L+.12,L+3.1,bas,1.15)
     // la barre au sol
     const c=new Fer(); this.fil=courbe([V(-1.4,.05,34),V(-.8,.05,24),V(.5,.05,16),V(1.5,.05,10),V(2.6,.05,4),V(3.1,.06,.5),V(2.9,.35,-2.2),vol[0]],.16,3); c.barre(this.fil,{l:.045,N:V(0,1,0)}); this.mFil=ferChaud({ech:2,patine:.4}); const b=new THREE.Mesh(c.geometrie(),this.mFil); b.frustumCulled=false; this.g.add(b); this.barreSol=b
-    this.verbe=new Verbe('ENROULER',2,{haut:5.4}); this.verbe.o.position.set(0,.01,16); this.g.add(this.verbe.o)
+    this.verbe=new Verbe('ENROULER',2,{haut:5.4,petit:.71}); this.verbe.o.position.set(0,.01,16); this.g.add(this.verbe.o)
   }
   maj(t,cam){
     const p=this.mP.u,g=this.mG.u,b=this.mFil.u,v=this.verbe.m.u
-    v.uV.value=doux(t,.005,.115); v.uT0.value=v.uT1.value=cles([[0,1010],[.12,930],[.24,700],[.32,300]],t); v.uLarg.value=Math.pow(rampe(t,.075,.2),2.2)*1.5
-    b.uTrace.value=lerp(.1,1.02,doux(t,0,.27)); b.uT1.value=1180; b.uT0.value=cles([[0,860],[.28,640],[.45,60]],t); b.uRefroid.value=5; b.uIntens.value=1-doux(t,.55,.62)
+    const et=this.aspect<1, tc=et?retenu(t,.065,.12,.25):t; v.uV.value=et?doux(t,.0,.075):doux(t,.005,.115); v.uT0.value=v.uT1.value=cles([[0,1010],[.12,930],[.24,700],[.32,300]],t); v.uLarg.value=Math.pow(et?rampe(t,.125,.212):rampe(t,.075,.2),2.2)*1.5/this.verbe.k
+    b.uTrace.value=lerp(.1,1.02,doux(et?t-.10*(1-doux(t,.12,.235)):t,0,.27)); b.uT1.value=1180; b.uT0.value=cles([[0,860],[.28,640],[.45,60]],t); b.uRefroid.value=5; b.uIntens.value=1-doux(t,.55,.62)
     p.uTrace.value=lerp(0,1.04,lerp(tresDoux(t,.24,.52),doux(t,.24,.50),.6)); p.uT1.value=cles([[0,1190],[.49,1130],[.60,20]],t); p.uT0.value=cles([[0,860],[.47,740],[.60,20]],t); p.uRefroid.value=3
     g.uTrace.value=lerp(0,1.04,tresDoux(t,.36,.565)); g.uT1.value=cles([[0,1180],[.54,1080],[.62,20]],t); g.uT0.value=cles([[0,800],[.52,690],[.62,20]],t); g.uRefroid.value=3.4
     const fin=1-doux(t,.855,.885), rev=doux(t,.60,.74)*fin, f=1-doux(t,.68,.76)*(1-doux(t,.845,.87)); for(const u of [p,g]) u.uFondu.value=f; this.mP.transparent=this.mG.transparent=f<1; for(const o of [...this.fixes,...this.vantaux]) o.visible=f>.01; this.barreSol.visible=f>.01||t<.7
@@ -67,9 +67,9 @@ export class Portail extends Piece{
     this.lumiere({lum:doux(t,.44,.585)*lerp(1,1.15,doux(t,.9,1)),rev,vrai:doux(t,.67,.77)*(1-doux(t,.845,.87))}); U.uCiel.value.setRGB(.5,.30,.28).multiplyScalar(lerp(.2,.9,doux(t,.44,.6)))
     const k=doux(t,.17,.25); if(k<1){ const w=this.verbe.largeur*this.verbe.m.uniforms.uTaille.value*.5; this.feu(V(-w,2.4,15.9),V(w,2.4,15.9),v.uT0.value,(1-k)*1.5) } else { const s=b.uTrace.value,q=doux(t,.24,.30); const A=surChemin(this.fil,s-.1),B=surChemin(this.fil,s),n=clamp(p.uTrace.value/.52); const A2=surChemin(this.volute,n-.35),B2=surChemin(this.volute,n).lerp(this.Q(3.7,2.2),doux(t,.36,.46)); this.feu(A.lerp(A2,q),B.lerp(B2,q),lerp(1100,cles([[0,1100],[.5,980],[.6,300]],t),q),lerp(.8,1.1,q)*k) }
     const vis=this.visee(this.aspect>1?{kw:.9,kh:.98,ox:.16,oy:-.10}:{kw:1.12,kh:.62,oy:.12}), a=doux(t,.45,.60), ex=doux(t,.875,.90)
-    const pos=cles([[0,[.2,1.7,30]],[.18,[0,1.6,17]],[.29,[-1.3,1.6,6.2]],[.385,[-3.3,2.25,-2.3]],[.455,[-3.7,2.7,-2.9]],[.60,[0,this.h,0]],[.875,[0,this.h,0]],[.93,[-3.1,2.1,-7.2]],[.965,[-1.15,2.1,-10.6]],[1,[.1,3.2,-17.6]]],t)
+    const pos=cles([[0,[.2,1.7,30]],[.18,[0,1.6,17]],[.29,[-1.3,1.6,6.2]],[.385,[-3.3,2.25,-2.3]],[.455,[-3.7,2.7,-2.9]],[.60,[0,this.h,0]],[.875,[0,this.h,0]],[.93,[-3.1,2.1,-7.2]],[.965,[-1.15,2.1,-10.6]],[1,[.1,3.2,-17.6]]],tc)
     const po=this.aspect<1?doux(t,.29,.385)*(1-doux(t,.455,.585)):0; pos[0]-=po*1.5; pos[2]+=po*.5; cam.pos.set(...pos); cam.fov=lerp(lerp(this.aspect<1?60:48,vis.fov,a),this.aspect<1?62:50,ex); cam.dx=vis.dx*a*(1-ex); cam.dy=vis.dy*a*(1-ex)
-    cam.yaw=cles([[0,0],[.18,0],[.29,-.22],[.385,-1.10],[.455,-1.16],[.585,0],[.88,0],[.925,-.30],[.96,-.62],[.985,-.1],[1,0]],t); cam.yaw+=po*.13; cam.pitch=cles([[0,.03],[.18,.10],[.29,.07],[.385,.05],[.455,.03],[.585,0],[.92,.08],[1,.05]],t); cam.libre=1-doux(t,.5,.62)*(1-doux(t,.87,.9)); cam.roulis=0
+    cam.yaw=cles([[0,0],[.18,0],[.29,-.22],[.385,-1.10],[.455,-1.16],[.585,0],[.88,0],[.925,-.30],[.96,-.62],[.985,-.1],[1,0]],tc); cam.yaw+=po*.13; cam.pitch=cles([[0,.03],[.18,.10],[.29,.07],[.385,.05],[.455,.03],[.585,0],[.92,.08],[1,.05]],tc); cam.libre=1-doux(t,.5,.62)*(1-doux(t,.87,.9)); cam.roulis=0
     this.voile=[doux(t,.968,1),[2.4,.07,.03]]; this.cartel=doux(t,.755,.78)*(1-doux(t,.835,.855)); this.degre=cles([[0,860],[.3,800],[1,620]],t)
   }
 }

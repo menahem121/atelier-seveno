@@ -2,6 +2,8 @@ export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x))
 export const lerp=(a,b,t)=>a+(b-a)*t
 export const rampe=(x,a,b)=>clamp((x-a)/(b-a))
 export const doux=(x,a=0,b=1)=>{const t=rampe(x,a,b);return t*t*(3-2*t)}
+// Sur téléphone, la caméra retient son pas devant le mot : elle prend jusqu'à r de retard au moment a, puis le rattrape en b.
+export const retenu=(t,r,a,b)=>t-r*doux(t,0,a)*(1-doux(t,a,b))
 export const tresDoux=(x,a=0,b=1)=>{const t=rampe(x,a,b);return t*t*t*(t*(t*6-15)+10)}
 export const sortie=(x,a=0,b=1)=>1-Math.pow(1-rampe(x,a,b),3)
 export const entree=(x,a=0,b=1)=>Math.pow(rampe(x,a,b),3)

@@ -3,7 +3,7 @@ import {Piece} from './piece.js'
 import {Fer, courbe} from '../geo/fer.js'
 import {Verbe} from '../geo/lettres.js'
 import {ferChaud} from '../core/matieres.js'
-import {doux,tresDoux,lerp,clamp,alea,cles,rampe} from '../core/maths.js'
+import {doux,tresDoux,lerp,clamp,alea,cles,rampe,retenu} from '../core/maths.js'
 import {U,qualite} from '../core/moteur.js'
 import d from '../data/escalier.json'
 const V=(x,y,z)=>new THREE.Vector3(x,y,z)
@@ -27,11 +27,11 @@ export class Escalier extends Piece{
       float age=uV-aI.w; float bout=smoothstep(.35,.5,abs(aS-.5)); vH=age>0.?1150.*exp(-age*26.)*mix(.35,1.,bout):0.;`})
     const g=f.geometrie(); g.setAttribute('aI',new THREE.Float32BufferAttribute(I,4)); g.setAttribute('aJ',new THREE.Float32BufferAttribute(J,3)); this.soud.sort((a,b)=>a[0]-b[0])
     this.oeuvre=new THREE.Mesh(g,this.fer); this.oeuvre.frustumCulled=false; this.g.add(this.oeuvre)
-    this.verbe=new Verbe('ASSEMBLER',3,{haut:5.2}); this.verbe.o.position.set(0,.01,17); this.g.add(this.verbe.o); this.verbe.m.u.uPatine.value=.05; this.verbe.m.u.uRevenu.value=296; this.verbe.m.u.uRevenuVar.value=22
+    this.verbe=new Verbe('ASSEMBLER',3,{haut:5.2,petit:.70}); this.verbe.o.position.set(0,.01,17); this.g.add(this.verbe.o); this.verbe.m.u.uPatine.value=.05; this.verbe.m.u.uRevenu.value=296; this.verbe.m.u.uRevenuVar.value=22
   }
   maj(t,cam){
     const u=this.fer.u,v=this.verbe.m.u
-    v.uV.value=doux(t,.0,.13); const Tv=cles([[0,980],[.10,800],[.19,560],[.26,300]],t); v.uT0.value=v.uT1.value=Tv; v.uLarg.value=Math.pow(rampe(t,.09,.22),2.2)*1.5
+    const et=this.aspect<1, tc=et?retenu(t,.065,.12,.25):t; v.uV.value=et?doux(t,.0,.08):doux(t,.0,.13); const Tv=cles([[0,980],[.10,800],[.19,560],[.26,300]],t); v.uT0.value=v.uT1.value=Tv; v.uLarg.value=Math.pow(et?rampe(t,.125,.212):rampe(t,.09,.22),2.2)*1.5/this.verbe.k
     u.uV.value=rampe(t,.10,.56)*1.02; u.uT0.value=u.uT1.value=20; u.uTrace.value=2
     const s=u.uV.value; let q=null; for(const x of this.soud){ if(x[0]<=s) q=x; else break }
     if(q){ const e=Math.exp(-(s-q[0])*30)*(.7+.3*Math.sin(t*900)); U.uEclatP.value.copy(q[1]); U.uEclatCol.value.setRGB(3.2*e,3.4*e,5.2*e) } else U.uEclatCol.value.setRGB(0,0,0); this.eclair=q?q[0]:0
@@ -39,9 +39,9 @@ export class Escalier extends Piece{
     this.lumiere({lum:lerp(.10*doux(t,0,.1),lerp(1,1.2,doux(t,.9,1)),doux(t,.22,.56)),rev,vrai:doux(t,.68,.78)*(1-doux(t,.845,.875)),proj:.55}); U.uCiel.value.setRGB(.34,.46,.8).multiplyScalar(lerp(.35,1,doux(t,.2,.6)))
     const k=1-doux(t,.16,.25); const w=this.verbe.largeur*this.verbe.m.uniforms.uTaille.value*.5; this.feu(V(-w,2.4,16.9),V(w,2.4,16.9),Math.max(Tv,480),k*1.6)
     const vis=this.visee(this.aspect>1?{kw:.9,kh:.92,oy:0}:{kw:1.05,kh:.62,oy:.10}), a=doux(t,.36,.60), ex=doux(t,.87,.93)
-    cam.pos.set(...cles([[0,[-.2,1.7,31]],[.20,[0,1.7,17]],[.32,[-.5,2.6,10.5]],[.45,[.55,3.9,4.2]],[.61,[0,this.h,0]],[.865,[0,this.h,0]],[.94,[-1.5,5.2,-5.5]],[1,[0,5.4,-15.5]]],t))
+    cam.pos.set(...cles([[0,[-.2,1.7,31]],[.20,[0,1.7,17]],[.32,[-.5,2.6,10.5]],[.45,[.55,3.9,4.2]],[.61,[0,this.h,0]],[.865,[0,this.h,0]],[.94,[-1.5,5.2,-5.5]],[1,[0,5.4,-15.5]]],tc))
     cam.fov=lerp(lerp(this.aspect<1?62:52,vis.fov,a),this.aspect<1?60:52,ex); cam.dx=vis.dx*a*(1-ex); cam.dy=vis.dy*a*(1-ex)
-    cam.yaw=cles([[0,0],[.20,0],[.32,-.16],[.45,.20],[.60,0],[.87,0],[.94,-.2],[1,0]],t); cam.pitch=cles([[0,.03],[.2,.12],[.32,.16],[.45,.04],[.6,0]],t); cam.roulis=cles([[0,0],[.2,0],[.32,.05],[.45,-.05],[.6,0],[.87,0],[.94,.06],[1,0]],t); cam.libre=1-doux(t,.5,.62)*(1-doux(t,.86,.9))
+    cam.yaw=cles([[0,0],[.20,0],[.32,-.16],[.45,.20],[.60,0],[.87,0],[.94,-.2],[1,0]],tc); cam.pitch=cles([[0,.03],[.2,.12],[.32,.16],[.45,.04],[.6,0]],tc); cam.roulis=cles([[0,0],[.2,0],[.32,.05],[.45,-.05],[.6,0],[.87,0],[.94,.06],[1,0]],tc); cam.libre=1-doux(t,.5,.62)*(1-doux(t,.86,.9))
     this.voile=[doux(t,.965,1),[.05,.17,2.7]]; this.cartel=doux(t,.765,.79)*(1-doux(t,.835,.855)); this.degre=cles([[0,620],[.25,330],[1,290]],t)
   }
 }
