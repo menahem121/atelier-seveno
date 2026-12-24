@@ -1,0 +1,85 @@
+@import '@fontsource/six-caps/latin-400.css';
+@import '@fontsource-variable/eb-garamond/index.css';
+@import '@fontsource-variable/eb-garamond/wght-italic.css';
+:root{ --chaud:255,164,76; --encre:246,238,226; --bord:max(4.2vw,22px); --bas:max(3.6vh,calc(env(safe-area-inset-bottom) + 14px)); --v:1vh }
+@supports(height:1dvh){ :root{ --v:1dvh } }
+*{ box-sizing:border-box; margin:0 }
+html,body{ height:100%; overflow:hidden; background:#000; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; -webkit-text-size-adjust:100% }
+body{ font-family:'EB Garamond Variable',Georgia,serif; color:rgb(var(--encre)); font-size:18px; line-height:1.35; position:fixed; inset:0; touch-action:none }
+body.papier{ --encre:24,23,26; background:#f3f1ec }
+#scene{ position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none }
+.cache{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation }
+button:focus-visible{ outline:1.5px solid rgb(var(--chaud)); outline-offset:6px; border-radius:2px }
+.grand,#mots p,#trait p,#degre,#fin .nom{ font-family:'Six Caps','Arial Narrow',sans-serif; text-transform:uppercase; font-weight:400 }
+
+/* les mots frappés dans le noir : ils refroidissent comme le métal */
+/* amorce des textes pendant la chauffe, voir amorcer() dans main.js */
+.amorce{ pointer-events:none } .amorce>*{ transition:none!important; visibility:visible!important } .amorce>*:not(#trait),.amorce #trait p{ opacity:.012!important }
+.amorce.filet{ --encre:0,0,0; --chaud:0,0,0 } .amorce #piece{ clip-path:circle(70vmin at 50% 50%)!important } .amorce.filet>*{ top:calc(100% - 3px)!important; bottom:auto!important; color:#000!important } .amorce.filet>*:not(#trait),.amorce.filet #trait p{ opacity:1!important; color:#000!important } .amorce.filet #trait{ align-items:start } .amorce.filet *{ border-color:#000!important }
+.amorce.filet.mi>*:not(#trait),.amorce.filet.mi #trait p{ opacity:.5!important }
+#mots{ position:fixed; left:var(--bord); top:calc(var(--v)*6); pointer-events:none; transition:opacity .9s .1s }
+#mots p{ font-size:clamp(70px,calc(var(--v)*17),188px); line-height:.94; letter-spacing:.012em; opacity:0; width:max-content; max-width:calc(100vw - var(--bord)*2) }
+#mots p{ position:relative; color:#a8482a; text-shadow:0 0 .2em rgba(190,50,10,.25); will-change:transform,opacity }
+#mots i{ position:absolute; inset:0; font-style:normal; will-change:opacity; opacity:0 } /* trois couches peintes une fois pour toutes : seule leur opacité bouge, le navigateur n'a rien à redessiner */
+#mots .orange{ color:#f5822a; text-shadow:0 0 .25em rgba(255,90,10,.55) } #mots .blanc{ color:#ffe9a8; text-shadow:0 0 .05em #ffd98a,0 0 .32em #ff9330 }
+#mots p.dit{ opacity:1; animation:poser .32s cubic-bezier(.1,.9,.2,1) both } #mots .dit .orange{ animation:tiedir 5.5s linear both } #mots .dit .blanc{ animation:blanchir 2.2s cubic-bezier(.3,.3,.5,1) both }
+#mots .serre{ letter-spacing:-.075em }
+#mots.tait{ opacity:0 }
+@keyframes blanchir{ from,8%{ opacity:1 } to{ opacity:0 } }
+@keyframes tiedir{ from,38%{ opacity:1 } to{ opacity:0 } }
+@keyframes poser{ from{ transform:scale(1.16) } to{ transform:none } }
+
+#frappe{ position:fixed; inset:0; z-index:4; cursor:none }
+#frappe[hidden]{ display:none }
+#frappe span{ position:absolute; left:50%; bottom:calc(var(--bas) + 1vh); transform:translateX(-50%); font-size:clamp(23px,2.2vw,31px); font-style:italic; opacity:0; transition:opacity .8s }
+#frappe.pret span{ opacity:.96 }
+#frappe:focus-visible span{ outline:1.5px solid rgb(var(--chaud)); outline-offset:8px }
+
+#suivre{ position:fixed; left:50%; bottom:calc(var(--bas) + 1vh); width:min(33em,calc(100vw - var(--bord)*2)); transform:translateX(-50%); text-align:center; font-size:clamp(19px,1.6vw,24px); opacity:0; transition:opacity 1.2s; pointer-events:none; text-wrap:balance }
+#suivre .deux{ font-style:italic; margin-top:.35em }
+#suivre i{ display:block; width:2px; height:clamp(34px,calc(var(--v)*6),58px); margin:1em auto 0; overflow:hidden; position:relative }
+#suivre i::after{ content:''; position:absolute; inset:0; background:linear-gradient(transparent,#ff8a2b 60%,#fff2c4); animation:couler 1.9s cubic-bezier(.6,0,.3,1) infinite }
+@keyframes couler{ from{ transform:translateY(-101%) } 70%,to{ transform:translateY(101%) } }
+#suivre.la{ opacity:1 }
+
+#cartel{ position:fixed; left:var(--bord); bottom:calc(var(--bas) + clamp(64px,calc(var(--v)*10),104px)); max-width:min(26em,calc(100vw - var(--bord)*2 - 24px)); pointer-events:none; opacity:0; text-shadow:0 0 18px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6) }
+#cartel::before{ content:''; position:absolute; z-index:-1; inset:-3.2em -5em -4em -7em; background:radial-gradient(closest-side,rgba(8,7,9,.58),rgba(8,7,9,.38) 45%,transparent); pointer-events:none } .papier #cartel::before{ display:none }
+#cartel h2{ font-weight:400; font-style:italic; font-size:clamp(33px,3.6vw,58px); line-height:1.02; letter-spacing:-.012em; text-wrap:balance }
+#cartel p{ margin-top:.5em; font-size:clamp(18px,1.4vw,24px); max-width:24em; text-wrap:pretty }
+
+#degre{ position:fixed; left:var(--bord); bottom:var(--bas); font-size:clamp(50px,calc(var(--v)*8.4),78px); line-height:.86; font-variant-numeric:tabular-nums; color:rgb(var(--chaud)); pointer-events:none; opacity:0; transition:opacity 1s; letter-spacing:.02em }
+#degre b{ font-weight:400 } #degre sup{ font-size:.62em; vertical-align:.52em; line-height:0; margin-left:.04em }
+.vu #degre,.chauffe #degre{ opacity:1 }
+#son{ position:fixed; right:calc(var(--bord) - 8px); bottom:calc(var(--bas) - 6px); padding:16px 8px; z-index:5; opacity:0; transition:opacity .8s } .vu #son{ opacity:.85 } #son:hover{ opacity:1 }
+#son path{ fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; transition:d .3s } #son[aria-pressed=false]{ opacity:.45 } #son[aria-pressed=false] path{ d:path("M1 6h4M8 5.9v.2M12 5.9v.2M16 5.9v.2M20 5.9v.2M24 6h3") }
+
+#echelle{ position:fixed; right:var(--bord); top:50%; transform:translateY(-50%); height:calc(var(--v)*46); width:2px; background:linear-gradient(rgb(var(--encre),.34),rgb(var(--encre),.34)); opacity:0; transition:opacity .8s; z-index:5 }
+.vu #echelle{ opacity:1 } #echelle::before{ content:''; position:absolute; left:0; top:0; width:2px; height:calc(var(--k,0)*100%); background:rgb(var(--chaud)) }
+#echelle button{ position:absolute; right:-14px; width:44px; height:32px; transform:translateY(-50%); display:flex; align-items:center; justify-content:flex-end; padding-right:14px }
+#echelle button::before{ content:''; width:9px; height:2px; background:rgb(var(--encre)); opacity:.75; transition:width .3s,opacity .3s } #echelle button:hover::before,#echelle button.ici::before{ width:22px; opacity:1 }
+#echelle span{ position:absolute; right:48px; white-space:nowrap; font-style:italic; font-size:18px; opacity:0; transition:opacity .25s; pointer-events:none; text-shadow:0 0 12px rgba(0,0,0,.7) } #echelle button:hover span,#echelle button:focus-visible span{ opacity:1 } .papier #echelle span,.papier #cartel{ text-shadow:none }
+@media (hover:none),(max-width:760px){ #echelle{ display:none } }
+
+#consigne{ position:fixed; left:50%; transform:translateX(-50%); top:max(5vh,calc(env(safe-area-inset-top) + 18px)); width:min(28em,calc(100vw - var(--bord)*2)); text-align:center; font-size:clamp(19px,1.5vw,23px); font-style:italic; opacity:0; pointer-events:none; text-wrap:balance }
+@media (min-aspect-ratio:1/1){ #consigne{ left:var(--bord); transform:none; top:calc(var(--v)*11); width:min(11.5em,22vw); text-align:left } }
+#feuilles button{ position:fixed; left:0; top:0; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%; display:none } #feuilles.la button{ display:block }
+#trait{ position:fixed; inset:0; display:grid; place-items:center; pointer-events:none } #trait p{ grid-area:1/1; font-size:min(calc(var(--v)*34),16.4vw); line-height:.9; text-align:center; opacity:0; color:#161518; padding:0 var(--bord); text-wrap:balance }
+#trait span{ white-space:nowrap }
+#fin{ position:fixed; left:max(9vw,var(--bord)); top:50%; transform:translateY(-50%); opacity:0; visibility:hidden } #fin.la{ visibility:visible }
+#fin .nom{ font-size:min(calc(var(--v)*22),12.4vw); line-height:.9; color:#161518; margin-bottom:.12em } #fin p{ font-size:clamp(19px,1.6vw,25px) } #fin button{ margin-top:calc(var(--v)*5); font-style:italic; font-size:clamp(23px,2.1vw,32px); color:#c2410c; padding:.35em 0; border-bottom:1px solid currentColor; transition:color .3s } #fin button:hover{ color:#7c2508 }
+
+#piece{ position:fixed; inset:0; z-index:9; background:#0c0b0b; color:#f3ece0; display:grid; grid-template:minmax(0,1fr) auto/1fr auto auto; gap:0 2.2em; padding:max(3vh,env(safe-area-inset-top)) var(--bord) var(--bas); clip-path:circle(0 at var(--x) var(--y)); transition:clip-path .75s cubic-bezier(.65,0,.2,1) } #piece[hidden]{ display:none } #piece.la{ clip-path:circle(150vmax at var(--x) var(--y)) }
+#piece img{ grid-column:1/-1; place-self:center; max-width:100%; max-height:100%; min-height:0; object-fit:contain; transition:opacity .35s } #piece img.attend{ opacity:0 } #piece p{ font-style:italic; font-size:clamp(22px,2vw,31px); line-height:1.1; align-self:end; padding-top:.8em } #piece button{ align-self:end; padding:10px 0; font-size:19px; border-bottom:1px solid rgba(243,236,224,.4) } #piece button:hover{ border-color:currentColor }
+#secours{ position:fixed; inset:0; overflow:auto; background:#0c0b0b; padding:8vh var(--bord); touch-action:auto; -webkit-user-select:auto; user-select:auto } #secours img{ width:100%; max-width:900px; display:block; margin:0 auto 6vh } #secours p{ max-width:26em; margin:0 auto 6vh; font-size:24px }
+
+@media (max-aspect-ratio:1/1){
+  #mots p{ font-size:min(calc(var(--v)*14.5),25.8vw); white-space:nowrap } #mots p:nth-child(3){ white-space:normal; font-size:min(calc(var(--v)*10.4),23.5vw); line-height:1.13; margin-top:-.03em }
+  #cartel{ bottom:calc(var(--bas) + 86px) }
+  #fin{ left:var(--bord); right:var(--bord); top:auto; bottom:calc(var(--bas) + 0px); transform:none; text-align:center } #fin .nom{ display:none } #fin button{ margin-top:.7em }
+  body.papier.final #degre,body.papier.final #son{ opacity:0; pointer-events:none }
+  #trait p{ font-size:min(calc(var(--v)*20),29vw) } #trait p{ padding:0 12px }
+  #piece{ grid-template:minmax(0,1fr) auto auto/1fr auto; gap:0 1em } #piece p{ grid-column:1/-1 } #piece button{ margin-top:.7em; padding:12px 0 } #piece .suite{ justify-self:start }
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){ #cartel h2{ font-size:28px } #cartel p{ font-size:16px } #suivre i{ display:none } #suivre{ font-size:17px } }
+@media (prefers-reduced-motion:reduce){ #mots p.dit{ animation:none } #suivre i::after{ animation:none } #piece{ transition:none } }

@@ -1,0 +1,22 @@
+{
+  "name": "atelier-seveno",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "D'une seule chaude — proposition pour l'Atelier Seveno",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/eb-garamond": "^5.3.1",
+    "@fontsource/six-caps": "^5.3.1",
+    "opentype.js": "^2.0.2",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}
